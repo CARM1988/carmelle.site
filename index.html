@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important} body{margin:0} img{max-width:100%}</style>
+<title>Carmelle McCaig</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Carmelle McCaig: data, AI and technology delivery leader. Pick a role type to see the relevant experience, or paste a job description to check the fit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column. A role switcher re-orders the whole page; a fit checker matches a pasted job ad to evidence. */
+:root {
+  --bg: #f3f6f7;
+  --surface: #ffffff;
+  --ink: #13202a;
+  --muted: #55646e;
+  --faint: #8a979f;
+  --rule: #d6dfe3;
+  --accent: #17666f;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0eef0;
+  --font-display: "Bricolage Grotesque", "Hanken Grotesk", system-ui, sans-serif;
+  --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e161b; --surface: #152129; --ink: #e4ecef; --muted: #98a8b1; --faint: #6d7d86;
+    --rule: #26363f; --accent: #6cc4cc; --accent-ink: #0b1a1e; --accent-soft: #173238; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e161b; --surface: #152129; --ink: #e4ecef; --muted: #98a8b1; --faint: #6d7d86;
+  --rule: #26363f; --accent: #6cc4cc; --accent-ink: #0b1a1e; --accent-soft: #173238; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 64rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 720px) {
+  .wrap { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); }
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+button { font: 600 0.9rem var(--font-body); cursor: pointer; border-radius: 6px; }
+.btn { color: var(--bg); background: var(--ink); border: 0; padding: 0.55rem 1rem; }
+.btn:hover { background: var(--accent); color: var(--accent-ink); }
+.btn-quiet { color: var(--ink); background: transparent; border: 1px solid var(--rule); padding: 0.5rem 0.9rem; }
+.btn-quiet:hover { border-color: var(--accent); color: var(--accent); }
+.status { font-size: 0.875rem; color: var(--muted); min-height: 1.2em; }
+
+/* Hero */
+header.hero { padding-block: 3.5rem 2.25rem; display: grid; gap: 1.25rem; }
+.hero h1 { font-size: clamp(2.6rem, 7vw, 4.5rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.hero .role { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.2rem, 2.6vw, 1.6rem); color: var(--accent); line-height: 1.25; }
+.hero .lede { max-width: 64ch; font-size: 1.125rem; }
+.contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+.email { font-family: var(--font-mono); font-size: 1rem; user-select: all; word-break: break-all; }
+a.li { font-weight: 600; text-decoration: none; }
+a.li:hover { text-decoration: underline; }
+
+/* Role switcher */
+.lensbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg);
+  border-block: 1px solid var(--rule);
+  padding-block: 0.75rem;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.lensbar .row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.lensbar .label { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lenses { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0; padding-block: 2px; }
+.lenses::-webkit-scrollbar { display: none; }
+.lens {
+  flex: 0 0 auto; white-space: nowrap;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 999px;
+  padding: 0.4rem 0.85rem; font-weight: 500;
+}
+.lens:hover { border-color: var(--accent); }
+.lens[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.sharelink { display: flex; align-items: center; gap: 0.6rem; }
+@media (max-width: 680px) { .lensbar .label { display: none; } }
+
+/* Quick facts */
+.facts {
+  display: grid; grid-template-columns: 1fr; gap: 1px;
+  background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+  margin-top: 2rem;
+}
+@media (min-width: 640px) { .facts { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 960px) { .facts { grid-template-columns: repeat(4, 1fr); } }
+.fact { background: var(--surface); padding: 1rem 1.15rem; display: grid; gap: 0.2rem; align-content: start; min-width: 0; }
+.fact .k { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.fact .v { font-weight: 600; line-height: 1.35; }
+.fact .s { font-size: 0.9rem; color: var(--muted); line-height: 1.4; }
+
+section { padding-block: 3rem; border-top: 1px solid var(--rule); }
+section.first { border-top: 0; }
+.section-head { display: grid; gap: 0.4rem; margin-bottom: 1.75rem; }
+.section-head h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); font-weight: 700; letter-spacing: -0.01em; }
+.section-head p { color: var(--muted); max-width: 62ch; }
+
+/* Fit check */
+.fit { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+@media (min-width: 860px) { .fit { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.fit-input { display: grid; gap: 0.75rem; align-content: start; min-width: 0; }
+.fit-input label { font-weight: 600; }
+textarea {
+  width: 100%; min-height: 13rem; resize: vertical;
+  font: 0.95rem/1.5 var(--font-body); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 0.85rem;
+}
+textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fit-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.fit-note { font-size: 0.85rem; color: var(--muted); }
+.fit-out { min-width: 0; display: grid; gap: 1rem; align-content: start; }
+.fit-summary { background: var(--accent-soft); border-radius: 8px; padding: 1rem 1.15rem; display: grid; gap: 0.6rem; }
+.fit-summary .big { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.25; }
+.match { border-bottom: 1px solid var(--rule); padding-bottom: 0.9rem; display: grid; gap: 0.35rem; }
+.match h3 { font-size: 1rem; font-weight: 700; display: flex; gap: 0.5rem; align-items: baseline; }
+.match h3::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--accent); flex: none; transform: translateY(-1px); }
+.match ul { margin: 0; padding-left: 1.05rem; display: grid; gap: 0.3rem; font-size: 0.95rem; }
+.match .src { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { font-size: 0.85rem; padding: 0.2rem 0.6rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); }
+
+/* Outcomes */
+.ledger {
+  display: grid; grid-template-columns: 1fr; gap: 1px;
+  background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+}
+@media (min-width: 560px) { .ledger { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 960px) { .ledger { grid-template-columns: repeat(4, 1fr); } }
+.metric { background: var(--surface); padding: 1.3rem 1.3rem 1.4rem; display: grid; gap: 0.35rem; align-content: start; min-width: 0; }
+.metric .num { font-family: var(--font-display); font-weight: 700; font-size: 2.2rem; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.metric .eur { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-top: -0.15rem; }
+.metric .what { font-size: 0.95rem; line-height: 1.45; }
+.metric .where { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* Experience */
+.roles { display: grid; gap: 2.75rem; }
+.job { display: grid; grid-template-columns: 11rem 1fr; gap: 0.5rem 2rem; }
+.job .when { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); padding-top: 0.35rem; font-variant-numeric: tabular-nums; }
+.job .body { min-width: 0; display: grid; gap: 0.75rem; }
+.job h3 { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+.job .org { color: var(--accent); font-weight: 600; }
+.job ul.pts { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.5rem; max-width: 68ch; }
+.job ul.pts li::marker { color: var(--accent); }
+.job ul.pts li.dim { color: var(--faint); }
+.job ul.pts li.dim::marker { color: var(--rule); }
+.job ul.pts li.hit { font-weight: 500; }
+.earlier { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.earlier li { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+.earlier .d { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); }
+.lens-note { font-size: 0.9rem; color: var(--muted); margin-top: -0.75rem; margin-bottom: 1.75rem; }
+@media (max-width: 680px) { .job { grid-template-columns: 1fr; } .job .when { padding-top: 0; } }
+
+/* Skills */
+.skills { display: grid; grid-template-columns: 1fr; gap: 2rem 3rem; }
+@media (min-width: 720px) { .skills { grid-template-columns: repeat(2, 1fr); } }
+.skillgroup { display: grid; gap: 0.6rem; align-content: start; }
+.skillgroup h3 { font-size: 1.05rem; font-weight: 700; }
+.skillgroup ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+.skillgroup li { padding-left: 1rem; position: relative; font-size: 0.98rem; }
+.skillgroup li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 0.4rem; height: 2px; background: var(--accent); }
+.tools { margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px dashed var(--rule); display: grid; gap: 0.4rem; }
+.tools p { font-family: var(--font-mono); font-size: 0.88rem; line-height: 1.8; }
+
+/* Credentials */
+.creds { display: grid; grid-template-columns: 1fr; gap: 2rem 3rem; }
+@media (min-width: 720px) { .creds { grid-template-columns: repeat(2, 1fr); } }
+.creds ul { margin: 0; padding: 0; list-style: none; }
+.creds li { padding: 0.7rem 0; border-bottom: 1px solid var(--rule); }
+.creds li:first-child { border-top: 1px solid var(--rule); }
+.creds .sub { display: block; font-size: 0.88rem; color: var(--muted); }
+
+footer { border-top: 1px solid var(--rule); padding-block: 2.5rem 3.5rem; display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; }
+footer .fx { flex-basis: 100%; font-size: 0.82rem; }
+footer p { color: var(--muted); font-size: 0.95rem; max-width: 50ch; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .metric, .job ul.pts li { transition: color 0.25s, background 0.25s; }
+}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">Head of IT · PRA Group</span>
+    <h1>Carmelle McCaig</h1>
+    <p class="role" id="role">Data, AI &amp; Technology Delivery Leader</p>
+    <p class="lede" id="summary"></p>
+    <div class="contact">
+      <span class="email" id="email">carmelle1988@gmail.com</span>
+      <button class="btn" id="copy-email" type="button">Copy email</button>
+      <a class="li" href="https://www.linkedin.com/in/carmelle-mccaig" target="_blank" rel="noopener">LinkedIn profile ↗</a>
+      <span class="status" id="email-status" aria-live="polite"></span>
+    </div>
+  </header>
+</div>
+
+<div class="lensbar">
+  <div class="wrap">
+    <div class="row">
+      <span class="label">Hiring for</span>
+      <div class="lenses" id="lenses" role="group" aria-label="Show experience for a type of role"></div>
+      <div class="sharelink">
+        <button class="btn-quiet" id="copy-link" type="button">Copy link to this view</button>
+        <span class="status" id="link-status" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="facts" aria-label="Quick facts">
+    <div class="fact"><span class="k">Right to work</span><span class="v">UK and EU citizen</span><span class="s">British and Irish citizenship. No sponsorship needed anywhere in the UK or EU</span></div>
+    <div class="fact"><span class="k">Open to</span><span class="v">Roles across the UK and EU</span><span class="s">Senior data, AI and technology delivery leadership</span></div>
+    <div class="fact"><span class="k">Scale led</span><span class="v">Teams up to 70, budgets up to £18m (≈ €21m)</span><span class="s">European leadership team across 9 countries</span></div>
+    <div class="fact"><span class="k">Certified</span><span class="v">IAPP AIGP · Azure · AWS</span><span class="s">Plus PRINCE2 and APMG Change Management</span></div>
+  </div>
+
+  <section class="first" aria-labelledby="fit-h">
+    <div class="section-head">
+      <span class="eyebrow">For recruiters</span>
+      <h2 id="fit-h">Check the fit against your role</h2>
+      <p>Paste a job description. The page picks out what the role asks for and shows where I've done it, with the evidence. The text stays in your browser.</p>
+    </div>
+    <div class="fit">
+      <div class="fit-input">
+        <label for="jd">Job description</label>
+        <textarea id="jd" placeholder="Paste the job description or the list of requirements here"></textarea>
+        <div class="fit-actions">
+          <button class="btn" id="run-fit" type="button">Check fit</button>
+          <button class="btn-quiet" id="example-fit" type="button">Try an example</button>
+          <button class="btn-quiet" id="clear-fit" type="button">Clear</button>
+        </div>
+        <p class="fit-note">Matching works on keywords, so treat it as a starting point for a conversation.</p>
+      </div>
+      <div class="fit-out" id="fit-out" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="outcomes-h">
+    <div class="section-head">
+      <span class="eyebrow" id="outcomes-eyebrow">Selected outcomes</span>
+      <h2 id="outcomes-h">Results I've delivered</h2>
+    </div>
+    <div class="ledger" id="ledger"></div>
+  </section>
+
+  <section aria-labelledby="exp-h">
+    <div class="section-head">
+      <span class="eyebrow">Experience</span>
+      <h2 id="exp-h">Where I've worked</h2>
+    </div>
+    <p class="lens-note" id="lens-note" hidden></p>
+    <div class="roles" id="roles"></div>
+  </section>
+
+  <section aria-labelledby="skills-h">
+    <div class="section-head">
+      <span class="eyebrow">Capabilities</span>
+      <h2 id="skills-h">What I bring</h2>
+    </div>
+    <div class="skills">
+      <div class="skillgroup">
+        <h3>Data &amp; AI delivery</h3>
+        <ul>
+          <li>Agentic and generative AI, from proof of concept to production</li>
+          <li>Modern data platforms on Microsoft Fabric, Azure and AWS</li>
+          <li>Business cases, value frameworks and investment prioritisation</li>
+          <li>Citizen development and automation adoption at scale</li>
+        </ul>
+      </div>
+      <div class="skillgroup">
+        <h3>AI governance, risk &amp; service</h3>
+        <ul>
+          <li>AI governance (IAPP AIGP) and AI risk assessment of third-party vendors</li>
+          <li>Enterprise KPI and SLA design, including MTTR and vulnerability management</li>
+          <li>Zero-trust cloud adoption and resilience</li>
+          <li>Security, privacy and regulatory compliance by design</li>
+        </ul>
+      </div>
+      <div class="skillgroup">
+        <h3>Leadership</h3>
+        <ul>
+          <li>Teams of up to 70 and budgets up to £18m (≈ €21m) a year</li>
+          <li>Portfolio office, IT finance and a vendor management office for 50+ vendors</li>
+          <li>Leading enterprise architects, blueprints and design forums</li>
+          <li>European leadership team across 9 countries, working in a matrix</li>
+          <li>Target operating models, restructuring, upskilling and recruitment strategy</li>
+          <li>Product-centric operating models and setting up a technology hub</li>
+          <li>Coaching senior heads of function</li>
+        </ul>
+      </div>
+      <div class="skillgroup">
+        <h3>Sectors</h3>
+        <ul>
+          <li>Banking and financial services, including FTSE 100 clients</li>
+          <li>Fintech and debt purchase and collection</li>
+          <li>Healthcare and life sciences (NHS, Optos)</li>
+          <li>Legal (Withers Worldwide, Brodies LLP), energy, retail and public services</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tools">
+      <span class="eyebrow">Tools &amp; platforms</span>
+      <p>ServiceNow · Microsoft Fabric · Power BI · Azure · AWS · Alteryx · QlikView · SAS · SQL · Jira · GitHub Copilot · SAP ERP</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="creds-h">
+    <div class="section-head">
+      <span class="eyebrow">Education &amp; certifications</span>
+      <h2 id="creds-h">Credentials</h2>
+    </div>
+    <div class="creds">
+      <ul>
+        <li>BA Business Management<span class="sub">Heriot-Watt University, Edinburgh · 2009</span></li>
+        <li>Lay Member, Children's Legal Aid Assurance Board<span class="sub">Scottish Legal Aid Board · voluntary · 2023 – now</span></li>
+      </ul>
+      <ul>
+        <li>IAPP Artificial Intelligence Governance Professional (AIGP)<span class="sub">Valid until December 2026</span></li>
+        <li>Microsoft Certified: Azure Solutions Architect</li>
+        <li>AWS Certified Cloud Practitioner</li>
+        <li>APMG Change Management Practitioner</li>
+        <li>PRINCE2</li>
+        <li>Generative AI: The Evolution of Thoughtful Online Search</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>Open to senior data, AI and technology delivery leadership roles across the UK and EU. As a UK and EU citizen, I need no sponsorship in either.</p>
+    <span class="email">carmelle1988@gmail.com</span>
+    <p class="fx">Euro amounts are approximate, converted at about €1.15 to £1.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var SITE = (/^https?:$/.test(location.protocol) && !/claude|anthropic|usercontent/.test(location.hostname))
+    ? location.origin + location.pathname.replace(/index\.html$/, '')
+    : 'https://claude.ai/artifact/NdQiDigZLZD9Yr2wzpR1LK';
+
+  var LENSES = [
+    { id: 'all', name: 'Any role', role: 'Data, AI & Technology Delivery Leader',
+      summary: "I lead the delivery of data, analytics and AI products from first proof of concept to production. As Head of IT at PRA Group I sit on the European IT Leadership Team, own an £18m (≈ €21m) budget and lead 40 people across engineering, infrastructure, operations and service management. Before that I spent six years in professional services consulting at PwC and Grant Thornton, delivering for clients including NatWest, Monzo, Tesco Bank, the NHS and Optos.",
+      outcomes: ['o1','o2','o3','o4','o5','o7','o8','o9'] },
+    { id: 'data-ai', cue: /(head of data|data (&|and) ai|ai (&|and) data|ai delivery|data delivery|ai products?|data products?|machine learning lead)/,  name: 'Data & AI delivery', role: 'Senior Solution Delivery Lead, Data & AI Products',
+      summary: "I take data, analytics and AI products from first proof of concept to production. At PRA Group I led an agentic AI contact centre into production, cutting operating costs by 33% and lifting revenue by 18%, and rolled out AI-generated knowledge management in ServiceNow. At Grant Thornton and PwC I delivered data platforms on Microsoft Fabric, Azure and AWS for clients including NatWest, Monzo and FTSE 100 banks.",
+      outcomes: ['o1','o8','o3','o7','o4','o10','o13','o9'] },
+    { id: 'technology-leadership', cue: /(head of (it|technology)|chief information officer|\bcto\b|it director|director of (it|technology)|technology director)/,  name: 'Head of IT / CIO track', role: 'Head of IT & Digital Transformation Leader',
+      summary: "I run technology functions end to end. As Head of IT at PRA Group I sit on the European IT Leadership Team across 9 countries, own an £18m (≈ €21m) budget and lead 40 people through 12 managers. I've delivered a zero-trust cloud programme, a shift to modular platforms that made delivery 23% faster and technology 11% cheaper, and the company's first mobile app.",
+      outcomes: ['o6','o1','o5','o12','o2','o14','o4','o7'] },
+    { id: 'service-operations', cue: /(service excellence|service delivery manager|head of (it )?(service|operations)|operations director|itsm lead)/,  name: 'Service & operations', role: 'Service Excellence & Operational Transformation Leader',
+      summary: "I improve how technology and service teams perform. At PRA Group I set the KPIs and SLAs that cut mean time to resolve by 36%, raised self-resolution by 45% with AI-generated knowledge in ServiceNow, and founded a citizen developer community that removed 15,000 hours of effort. Earlier I built operational reporting for law firms Withers Worldwide and Brodies LLP.",
+      outcomes: ['o2','o3','o4','o1','o11','o13','o10','o6'] },
+    { id: 'ai-governance', cue: /(ai governance|responsible ai (lead|manager|director)|ai risk (lead|manager)|head of ai governance)/,  name: 'AI governance & risk', role: 'AI Governance & Responsible AI Delivery Leader',
+      summary: "I deliver AI that holds up to scrutiny in regulated businesses. I'm IAPP AIGP certified, I oversee technology and AI risk assessments across third-party vendors at PRA Group, and I've taken agentic AI into production in a regulated financial services business. At PwC I built automated governance, risk and compliance reporting that saved £600k (≈ €690k).",
+      outcomes: ['o1','o5','o10','o9','o3','o2','o8','o6'] },
+    { id: 'programme-delivery', cue: /(technical program(me)? manager|\btpm\b|program(me)? director|program(me)? lead|head of delivery|delivery director)/,  name: 'Technical programmes', role: 'Senior Technical Programme Leader, GenAI & Engineering Delivery',
+      summary: "I run cross-team engineering, data and AI programmes and make trade-offs explicit. At PRA Group I set the KPIs that lifted feature throughput by 11% and cut mean time to resolve by 36%, and took agentic AI from proof of concept to production. At Grant Thornton I led 70 people on an £8m (≈ €9m) budget, and at PwC my operating models raised one client's change throughput by 28%.",
+      outcomes: ['o2','o1','o11','o7','o12','o9','o14','o5'] },
+    { id: 'cio-office', name: 'CIO office & portfolio', role: 'Operational Excellence & Transformation Office Leader',
+      cue: /(cio office|cio\'s|office of the cio|operational excellence|transformation office|chief of staff|right hand to the (group )?cio|\bpmo\b)/,
+      summary: "I bring order, transparency and control to IT organisations going through change. As Head of IT at PRA Group I sit on the European IT Leadership Team, own an £18m (≈ €21m) budget, support IT forecasting and cost transparency, lead enterprise architects across Europe and run a vendor management office covering over 50 vendors. At Grant Thornton and PwC I ran the portfolio office and owned the division's P&L, and at Grant Thornton I set up the digital technology hub.",
+      outcomes: ['o6','o15','o16','o12','o2','o4','o7','o5'] },
+    { id: 'performance-transformation', name: 'Performance & transformation', role: 'Performance, Transformation & Operations Leader',
+      cue: /(head of performance|performance, transformation|performance (and|&) transformation|transformation and operations|performance and operations)/,
+      summary: "I turn performance insight into clear priorities and measurable change in regulated businesses. At PRA Group I set the enterprise measures that cut mean time to resolve by 36%, led an agentic AI customer contact solution into production with 33% lower operating cost and 18% more revenue, and lifted team capacity by 24% without adding headcount. I'm IAPP AIGP certified, so AI is introduced responsibly, with controls and accountable owners.",
+      outcomes: ['o2','o1','o3','o11','o4','o13','o10','o6'] },
+    { id: 'ai-native-delivery', name: 'AI-native delivery', role: 'AI-Native Delivery & Transformation Leader',
+      cue: /(ai.native|ai native|delivery (&|and) transformation head|head of (ai )?delivery (&|and) transformation|agent.enabled)/,
+      summary: "I move delivery organisations from AI-assisted to AI-native ways of working, with governance and human oversight built in. At PRA Group I took agentic AI from proof of concept to production in a regulated financial services business, cutting operating costs by 33% and growing revenue by 18%, and I'm embedding AI tools across European software engineering and service management teams. My delivery metrics raised throughput by 11% while cutting mean time to resolve by 36%. I spent six years as a trusted adviser at PwC and Grant Thornton to financial services clients including NatWest, Monzo and FTSE 100 banks, and I'm IAPP AIGP certified.",
+      outcomes: ['o1','o2','o11','o3','o7','o4','o8','o12'] }
+  ];
+
+  var OUTCOMES = {
+    o1: ['−33%', 'Operating cost, from an agentic AI non-voice contact centre taken from PoC to production, with an 18% revenue lift', 'PRA Group'],
+    o2: ['−36%', 'Average mean time to resolve across IT Operations, after enterprise-wide KPIs I defined. Feature throughput up 11%', 'PRA Group'],
+    o3: ['+45%', 'Self-service and self-resolution, from AI-generated knowledge management in ServiceNow', 'PRA Group'],
+    o4: ['15,000 h', 'Effort removed by a citizen developer community I founded, with £340k (≈ €390k) cost avoidance', 'PRA Group'],
+    o5: ['−43%', 'Infrastructure footprint from a zero-trust cloud programme, with an 80% smaller blast radius', 'PRA Group'],
+    o6: ['£18m', 'Annual IT budget, leading 40 people through 12 managers on a European team spanning 9 countries', 'PRA Group', '≈ €21m'],
+    o7: ['£20m+', 'Client benefits from transformation programmes delivered by a 70-strong team on an £8m (≈ €9m) budget', 'Grant Thornton', '≈ €23m+'],
+    o8: ['£1m+', 'Unpaid royalties recovered for a client using AI-driven OCR across millions of legal documents', 'Grant Thornton', '≈ €1.1m+'],
+    o9: ['£760k', 'New revenue from an assessment product I built and launched: 10 clients in 2 months', 'PwC', '≈ €875k'],
+    o10: ['£600k', 'Operational savings from automated governance, risk and compliance reporting', 'PwC', '≈ €690k'],
+    o11: ['+28%', 'Change throughput for one client from a new operating model, and 23% fewer escaped defects for another', 'PwC'],
+    o12: ['+23%', 'Delivery velocity after a shift to modular platforms, with technology cost down 11%', 'PRA Group'],
+    o13: ['+23%', 'Realisation rate at law firm Withers Worldwide from operational reporting, with utilisation up 16%', 'InstinctiveBI'],
+    o15: ['−35%', 'Operational costs, through IT budget planning, forecasting and vendor contract management', 'Grant Thornton'],
+    o16: ['50+', 'Vendors managed through a vendor management office, with vendor spend cut by 5% through commercial and contract review', 'PRA Group'],
+    o14: ['£200k', 'Revenue in its first quarter from the company’s first mobile app, which I owned end to end', 'PRA Group', '≈ €230k']
+  };
+
+  var N = 'ai-native-delivery', R = 'performance-transformation', K = 'cio-office', D = 'data-ai', T = 'technology-leadership', S = 'service-operations', G = 'ai-governance', P = 'programme-delivery';
+  var ROLES = [
+    { id: 'pra', when: '05/2025 – now', title: 'Head of IT', org: 'PRA Group, Glasgow', pts: [
+      ['p1', 'Member of the European IT Leadership Team, reporting to the EU CIO, with IT services across 9 countries.', [T,P,S,K,R,N]],
+      ['p2', 'Lead 40 people through 4 senior managers and 8 managers across business change, software engineering, infrastructure and operations, and service management, with an £18m (≈ €21m) annual budget.', [T,S,P,R,N]],
+      ['p3', 'Led an agentic AI-powered non-voice contact centre from proof of concept to production, cutting operating costs by 33% and increasing revenue by 18%.', [D,P,T,G,R,N]],
+      ['p4', 'Wrote and secured approval for business cases to adopt agentic AI in the contact centre, fund a multi-year cloud adoption programme, and embed AI tools at scale across European engineering and service management teams.', [D,T,P,G,K,R,N]],
+      ['p5', 'Delivered a zero-trust and resilience cloud programme: 43% infrastructure reduction, 80% reduced blast radius across all workloads and 61% faster resolution of critical and high vulnerabilities.', [T,G,P,N]],
+      ['p6', 'Defined enterprise-wide KPIs across software engineering and service management, lifting feature throughput by 11% and cutting average mean time to resolve by 36%.', [S,P,T,K,R,N]],
+      ['p7', 'Introduced AI-driven knowledge gap analysis and AI-generated knowledge management in ServiceNow, raising self-service and self-resolution by 45% across around 4,000 IT requests a year.', [S,D,R,N]],
+      ['p8', 'Founded Power Up PRA, a citizen developer community that builds automation and AI solutions in its own business areas: 15,000 hours removed, £340k (≈ €390k) cost avoidance and solutions used by over 2,000 employees.', [S,D,T,R,N]],
+      ['p9', 'Oversee technology and AI risk assessments and service quality reviews across third-party vendors, setting expectations for proportionate controls and assurance.', [G,S,T,K,R,N]],
+      ['p10', 'Set SLAs for vulnerability management that balance risk reduction against the constraints of current infrastructure, with clear ownership and reporting.', [G,S,T,R]],
+      ['p11', 'Supported the ServiceNow cloud migration and its multi-year contract renewal.', [S,T]],
+      ['p12', 'Led the move to a product-centric operating model built on scalable, modular platforms, lifting delivery velocity by 23% and cutting technology cost by 11%.', [T,P,K,N]],
+      ['pA', 'Lead enterprise architects across Europe, overseeing architecture blueprints and technical design forums.', [K,T,N]],
+      ['pB', 'Run the vendor management office covering over 50 vendors, cutting vendor spend by 5% through commercial and contract review with finance.', [K,T,S]],
+      ['pC', 'Support IT forecasting and cost transparency across the IT budget.', [K,T]],
+      ['p13', 'Owned end-to-end delivery of the company’s first mobile app, generating £200k (≈ €230k) in additional revenue within one quarter.', [T,P,D]],
+      ['p14', 'Established architectural standards and governance frameworks aligned to business and regulatory needs.', [T,G,K,N]],
+      ['pT', 'Defined the target operating model for the IT function and led its restructuring and future recruitment strategy.', [N,T,K,R]],
+      ['pS', 'Introduced a skills matrix, learning pathways and delivery frameworks to upskill service delivery teams.', [N,S,R]],
+      ['p15', 'Stood up business analysis and process improvement teams that mapped key legacy processes for the first time, and lifted team capacity by 24% without additional headcount.', [S,T,K,R]]
+    ]},
+    { id: 'gt', when: '03/2023 – 05/2025', title: 'Head of Digital Delivery', org: 'Grant Thornton LLP, UK · Global Business Services', pts: [
+      ['g0', 'Set up and led Grant Thornton\u2019s digital technology hub, delivering data, AI, analytics and automation products for the firm and its clients.', [K,T,D,N]],
+      ['gP', 'Ran the portfolio office, managing client engagements from ideation through to business as usual, owning the division\u2019s P&L and embedding change governance into delivery methodologies.', [K,P,T,R,N]],
+      ['gF', 'Led IT budget planning, forecasting, cost transparency and vendor contracts, and ran the vendor management office, cutting operational costs by 35%.', [K,T,S]],
+      ['g1', 'Led a 70-strong digital delivery function serving the European business and its clients, against an £8m (≈ €9m) annual budget, delivering over £6m (≈ €7m) a year in Microsoft-first projects for clients including NatWest, Monzo and Standard Life Aberdeen.', [D,T,P,S,N]],
+      ['g2', 'Delivered transformation programmes for financial services and fintech clients, with benefits exceeding £20m (≈ €23m).', [D,P,T,N]],
+      ['g3', 'Used Microsoft Fabric as the backbone for enterprise data and real-time AI propositions, including OCR across millions of legal documents that helped a client claim over £1m (≈ €1.1m) in unpaid royalties.', [D,N]],
+      ['g4', 'Scaled internal automation tools to over 800 users across all service lines.', [D,S]],
+      ['g5', 'Shaped a digital strategy for mid-market clients and the CFO community, built on a catalogue of AI, analytics and automation products.', [D,T]],
+      ['g6', 'Mentored and coached Heads of Engineering, Product, Analytics, AI and Growth.', [T,P,R,N]]
+    ]},
+    { id: 'pwc', when: '03/2019 – 03/2023', title: 'Head of Agile & DevOps Assurance', org: 'PwC, UK', pts: [
+      ['wP', 'Ran the division\u2019s portfolio office, taking client engagements from ideation through to business as usual, owning its P&L and embedding change governance into delivery methodologies.', [K,P,G]],
+      ['w1', 'Led teams of 5–40 delivering cloud, data and Microsoft solutions across energy, finance, public services and healthcare/life sciences, for clients including NatWest, Tesco Bank, Standard Life Aberdeen, Heidelpay, the NHS and Optos.', [D,P,N]],
+      ['w2', 'Defined operating models with financial services and public sector clients, delivering a 28% increase in change throughput for one client and a 23% reduction in escaped defects for another.', [P,S,T,K,R,N]],
+      ['w3', 'Architected AWS-based data platforms for FTSE 100 banking clients.', [D,T,N]],
+      ['w4', 'Built and launched the Agile and DevOps Assurance Assessment Tool: 10 new clients in 2 months, £760k (≈ €875k) in new revenue and a 90% subscription rate to the quarterly review.', [P,G,N]],
+      ['w5', 'Built automated governance, risk and compliance reporting with Alteryx and Power BI, saving £600k (≈ €690k), and developed operational reporting for law firm Brodies LLP.', [G,D,S,R]],
+      ['w6', 'Led the firm’s process intelligence proposition, using data analysis to find process inefficiencies and recommend better ways of working.', [S,D,R]],
+      ['w7', 'Spoke at industry events including Women in Tech at the O2 Arena, to over 3,000 attendees.', [P,T]]
+    ]},
+    { id: 'ibi', when: '09/2016 – 03/2019', title: 'Head of Business Intelligence', org: 'InstinctiveBI, UK', pts: [
+      ['i1', 'Headed the BI unit, leading a team of specialists and shaping market-facing BI propositions.', [D]],
+      ['i2', 'Delivered change projects across financial services, retail and legal, including work arising from the RBS government bail-out.', [D,P]],
+      ['i3', 'Built operational reporting for law firm Withers Worldwide that increased utilisation by 16% and realisation rate by 23%.', [S,D,R]],
+      ['i4', 'Designed and rolled out a BI skills development programme that raised team expertise and delivery quality.', [D,N]]
+    ]},
+    { id: 'early', when: '09/2011 – 09/2016', title: 'Earlier career', org: 'Data, analytics and change roles', earlier: [
+      ['Insights Developer, Dufrain Consulting', '11/2014 – 09/2016'],
+      ['Change Management Leader, William Tracey', '02/2013 – 10/2014'],
+      ['Corporate Actions Analyst, Morgan Stanley, Glasgow', '09/2011 – 02/2014']
+    ], pts: [
+      ['e1', 'Programme-managed a two-year insights and reporting project for a FTSE 100 commercial bank, reducing risk-function FTE costs by 23%.', [D,P,R]],
+      ['e2', 'Delivered risk analytics with Power BI, QlikView, SAS and SQL.', [D,G]],
+      ['e3', 'Led a SAP-based ERP implementation within a £2.5m (≈ €2.9m) change initiative, optimising data migration and aligning operational and financial processes.', [T,P]],
+      ['e4', 'Product Owner for back-office technology programmes at Morgan Stanley, working with equity dividend and corporate actions data.', [P,N]]
+    ]}
+  ];
+
+  // Evidence lookup: id -> {text, src}
+  var EV = {};
+  ROLES.forEach(function (r) {
+    r.pts.forEach(function (p) { EV[p[0]] = { text: p[1], src: r.title + ', ' + r.org.split(',')[0].split(' · ')[0], lenses: p[2] }; });
+  });
+  EV.c1 = { text: 'Certified Artificial Intelligence Governance Professional (AIGP) by the IAPP.', src: 'Certification', lenses: [G] };
+  EV.c2 = { text: 'PRINCE2 and APMG Change Management Practitioner certified.', src: 'Certification', lenses: [P,T] };
+
+  var CONCEPTS = [
+    ['AI, generative AI and agentic AI', /\b(ai|a\.i\.|artificial intelligence|gen ?ai|generative|agentic|llms?|large language|machine learning|ml|copilot|chatbots?|conversational)\b/, ['p3','p7','g3']],
+    ['AI governance and responsible AI', /(ai governance|responsible ai|ai act|42001|ai risk|model risk|ai ethic|trustworthy ai|nist ai|ethical ai|introduced responsibly|responsible use)/, ['c1','p9']],
+    ['Data platforms and engineering', /(data platform|data engineering|lakehouse|data warehouse|data lake|microsoft fabric|\bfabric\b|data architecture|modern data|data strategy|data products?)/, ['w3','g3']],
+    ['Analytics, BI and reporting', /(analytics|business intelligence|\bbi\b|power ?bi|reporting|dashboards?|insights?\b|\bkpi reporting)/, ['i3','w5','e1']],
+    ['Cloud and infrastructure', /(\bcloud\b|\baws\b|azure|migration|infrastructure)/, ['p5','w3']],
+    ['Security and resilience', /(security|zero.trust|vulnerabilit|cyber|resilien)/, ['p5','p10']],
+    ['Governance, risk and compliance', /(complian|regulat|gdpr|privacy|audit|governance|risk management|controls\b)/, ['p14','w5','p9']],
+    ['Budget and cost ownership', /(budget|p and l|cost reduction|cost optimi|financial management|\bspend\b|commercials?)/, ['p2','gF','g1']],
+    ['Leading leaders and large teams', /(people (management|leadership)|line manag|team leadership|lead(ing)? (a )?teams?|managers|direct reports|multi.team|multi.location|leading large|build(ing)? (high.performing )?teams?|leadership team)/, ['p2','g1','p15']],
+    ['Senior stakeholder management', /(stakeholder|executive|c-suite|c-level|\bboard\b|influenc|senior leadership)/, ['p1','p4','w7']],
+    ['Agile, DevOps and engineering delivery', /(agile|scrum|devops|sdlc|ci\/cd|kanban|\bsafe\b|software engineering|engineering teams?)/, ['w2','p12','w4']],
+    ['Programme and portfolio delivery', /(program(me)?s?\b|program(me)? manag|delivery lead|roadmap|portfolio|dependenc|release|end.to.end delivery)/, ['p3','g1','e1']],
+    ['IT service management, KPIs and SLAs', /(itsm|itil|servicenow|service management|service desk|incident|\bslas?\b|\bkpis?\b|mttr|service excellence|operational excellence)/, ['p6','p7','p10']],
+    ['Transformation and operating models', /(transformation|operating model|change management|moderni[sz]|process improvement|continuous improvement)/, ['w2','p15','g2']],
+    ['Business cases and value', /(business case|\broi\b|value realisation|value realization|benefits|investment|value delivery)/, ['p4','g2']],
+    ['Vendors and third parties', /(vendor|third.party|supplier|contract|outsourc|partner management)/, ['pB','gF','p9']],
+    ['AI-native delivery and AI in the software lifecycle', /(ai.native|ai.assisted|ai.enabled (software|development)|agent.enabled|agentic workflow|human oversight|orchestration|prompt engineering|system evaluation|development lifecycle|ai tools)/, ['p4','p3','c1']],
+    ['Quality assurance and secure delivery', /(quality assurance|\bqa\b|secure delivery|escaped defects|testing|quality)/, ['w2','p5']],
+    ['Upskilling, talent and succession', /(upskill|reskill|succession|retain|attract|talent|learning pathway|skills)/, ['pS','pT','p8']],
+    ['Investment and market data', /(investment management|economic.data|market data|research workflow|asset management|investment bank)/, ['e4']],
+    ['Performance measurement and insight', /(performance measure|measures|targets|accountab|management information|\bmi\b|performance insight|performance management|evidence.based)/, ['p6','i3','w6']],
+    ['Customer journeys and outcomes', /(customer journey|customer experience|customer outcome|journeys)/, ['p3','p7']],
+    ['Workforce planning and capacity', /(workforce|capacity|resourcing|resource use|deployment of)/, ['p15','i3','e1']],
+    ['Portfolio office and PMO', /(\bpmo\b|portfolio office|portfolio management|transformation office|\bp&l\b|investment portfolio|it portfolio)/, ['gP','wP']],
+    ['IT finance and cost transparency', /(it finance|financial control|cost transparency|forecast|commercial control|finops|chargeback|showback|financial and commercial)/, ['pC','gF','pB']],
+    ['Enterprise architecture', /(enterprise architect|architecture|blueprint|design authority|technical design)/, ['pA','p14','w3']],
+    ['Product-centric operating model', /(product.centric|product.led|product operating model|product teams|product model)/, ['p12','g0']],
+    ['Technology hub set-up', /(technology hub|tech hub|digital hub|hub set.up|centre of excellence|center of excellence|capability cent)/, ['g0']],
+    ['Retail and consumer sectors', /(retail|consumer)/, ['i2']],
+    ['Automation and low-code', /(automation|\brpa\b|low.code|power platform|power apps|citizen develop|workflow)/, ['p8','g4']],
+    ['Product launch and proof of concept', /(product|launch|go.to.market|mobile app|proof of concept|\bpoc\b|\bmvp\b|pilot)/, ['p13','p3','w4']],
+    ['Consulting and client-facing delivery', /(consult|client.facing|advisory|professional services|big ?4|clients?\b)/, ['g1','w1']],
+    ['Financial services and fintech', /(financial.services|banking|\bbanks?\b|fintech|insurance|payments|credit|collections|wealth|mortgage|lending|home.buying)/, ['g1','w3','p3']],
+    ['Healthcare and life sciences', /(healthcare|health care|life sciences|pharma|medical|\bnhs\b|clinical)/, ['w1']],
+    ['Legal sector', /(\blegal\b|law firm|legaltech)/, ['g3','i3']],
+    ['International and matrix organisations', /(global|international|multi.country|europe|emea|cross.border|matrix)/, ['p1']],
+    ['ERP and SAP', /(\bsap\b|\berp\b)/, ['e3']],
+    ['Coaching and talent development', /(mentor|coach|talent|develop(ing)? people|career development)/, ['g6','i4']],
+    ['Delivery frameworks and certifications', /(prince2|\bpmp\b|change management certif|msp\b|apmg)/, ['c2']]
+  ];
+
+  var EXAMPLE = "Example job description\n\nHead of Data & AI Delivery (London or Dublin)\n\nWe are looking for a senior leader to own the delivery of our AI and data portfolio across Europe. You will:\n- Lead multiple engineering and data teams through managers, using Agile and DevOps practices\n- Take generative AI use cases from proof of concept to production\n- Own a multi-million euro budget and build business cases for new investment\n- Work with our risk and compliance teams to put AI governance in place under the EU AI Act\n- Manage third-party vendors and influence senior stakeholders in a matrix organisation\n- Experience in financial services or another regulated industry is essential";
+
+  var current = 'all';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function lensById(id) { for (var i = 0; i < LENSES.length; i++) if (LENSES[i].id === id) return LENSES[i]; return LENSES[0]; }
+
+  // Lens buttons
+  LENSES.forEach(function (l) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'lens'; b.id = 'lens-' + l.id; b.textContent = l.name;
+    b.addEventListener('click', function () { setLens(l.id, true); });
+    $('lenses').appendChild(b);
+  });
+
+  function render() {
+    var L = lensById(current);
+    $('role').textContent = L.role;
+    $('summary').textContent = L.summary;
+    LENSES.forEach(function (l) { $('lens-' + l.id).setAttribute('aria-pressed', l.id === current ? 'true' : 'false'); });
+    $('outcomes-eyebrow').textContent = current === 'all' ? 'Selected outcomes' : 'Outcomes for ' + L.name.toLowerCase() + ' roles';
+
+    $('ledger').innerHTML = L.outcomes.map(function (k) {
+      var o = OUTCOMES[k];
+      return '<div class="metric"><span class="num">' + esc(o[0]) + '</span>' + (o[3] ? '<span class="eur">' + esc(o[3]) + '</span>' : '') + '<span class="what">' + esc(o[1]) + '</span><span class="where">' + esc(o[2]) + '</span></div>';
+    }).join('');
+
+    var note = $('lens-note');
+    if (current === 'all') { note.hidden = true; }
+    else { note.hidden = false; note.textContent = 'Showing ' + L.name.toLowerCase() + ' experience first. Everything else is still listed, in lighter text.'; }
+
+    $('roles').innerHTML = ROLES.map(function (r) {
+      var pts = r.pts.slice();
+      if (current !== 'all') {
+        pts.sort(function (a, b) { return (b[2].indexOf(current) > -1) - (a[2].indexOf(current) > -1); });
+      }
+      var items = pts.map(function (p) {
+        var cls = current === 'all' ? '' : (p[2].indexOf(current) > -1 ? 'hit' : 'dim');
+        return '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(p[1]) + '</li>';
+      }).join('');
+      var earlier = r.earlier ? '<ul class="earlier">' + r.earlier.map(function (e) { return '<li><span>' + esc(e[0]) + '</span><span class="d">' + esc(e[1]) + '</span></li>'; }).join('') + '</ul>' : '';
+      return '<article class="job"><div class="when">' + esc(r.when) + '</div><div class="body"><div><h3>' + esc(r.title) + '</h3><span class="org">' + esc(r.org) + '</span></div>' + earlier + '<ul class="pts">' + items + '</ul></div></article>';
+    }).join('');
+  }
+
+  function setLens(id, fromClick) {
+    current = lensById(id).id;
+    render();
+    if (fromClick) {
+      try { history.replaceState(null, '', current === 'all' ? location.pathname + location.search : '#' + current); } catch (e) {}
+    }
+  }
+
+  function fromHash() { var h = (location.hash || '').replace('#', ''); setLens(h || 'all', false); }
+  window.addEventListener('hashchange', fromHash);
+
+  // Fit check
+  function emptyFit() {
+    $('fit-out').innerHTML = '<div class="fit-summary"><span class="big">What the check looks for</span><p>It recognises these areas in a job description and links each one it finds to evidence from my experience.</p></div><div class="chips">' +
+      CONCEPTS.map(function (c) { return '<span class="chip">' + esc(c[0]) + '</span>'; }).join('') + '</div>';
+  }
+
+  function runFit() {
+    var text = ($('jd').value || '').toLowerCase();
+    if (text.trim().length < 20) {
+      $('fit-out').innerHTML = '<div class="fit-summary"><span class="big">Paste a longer description</span><p>Add the responsibilities and requirements from the job ad, then select Check fit.</p></div>';
+      return;
+    }
+    var hits = CONCEPTS.filter(function (c) { return c[1].test(text); });
+    if (!hits.length) {
+      $('fit-out').innerHTML = '<div class="fit-summary"><span class="big">No clear matches found</span><p>The description doesn’t mention the areas this check recognises. Email me and I’ll tell you directly how my experience fits.</p></div>';
+      return;
+    }
+    var score = {};
+    hits.forEach(function (c) { c[2].forEach(function (id) { var ls = EV[id].lenses; ls.forEach(function (l, i) { score[l] = (score[l] || 0) + (i === 0 ? 1.5 : 1) / ls.length; }); }); });
+    LENSES.forEach(function (l) { if (l.id !== 'all' && l.cue && l.cue.test(text)) score[l.id] = (score[l.id] || 0) + 10; });
+    var best = null; Object.keys(score).forEach(function (k) { if (!best || score[k] > score[best]) best = k; });
+    var B = lensById(best);
+    var html = '<div class="fit-summary"><span class="big">' + hits.length + ' of the areas in this role are backed by direct experience</span>' +
+      '<p>Closest match: <strong>' + esc(B.role) + '</strong>.</p>' +
+      '<div><button class="btn" type="button" id="apply-lens">Show my experience for this role</button></div></div>';
+    html += hits.map(function (c) {
+      return '<div class="match"><h3>' + esc(c[0]) + '</h3><ul>' + c[2].map(function (id) {
+        return '<li>' + esc(EV[id].text) + ' <span class="src">' + esc(EV[id].src) + '</span></li>';
+      }).join('') + '</ul></div>';
+    }).join('');
+    $('fit-out').innerHTML = html;
+    $('apply-lens').addEventListener('click', function () {
+      setLens(best, true);
+      document.getElementById('outcomes-h').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  $('run-fit').addEventListener('click', runFit);
+  $('example-fit').addEventListener('click', function () { $('jd').value = EXAMPLE; runFit(); });
+  $('clear-fit').addEventListener('click', function () { $('jd').value = ''; emptyFit(); });
+
+  // Copy helpers
+  function copy(text, statusEl, okMsg, selectEl) {
+    var done = function () { statusEl.textContent = okMsg; setTimeout(function () { statusEl.textContent = ''; }, 2500); };
+    var fallback = function () {
+      if (selectEl) { var r = document.createRange(); r.selectNodeContents(selectEl); var s = getSelection(); s.removeAllRanges(); s.addRange(r); statusEl.textContent = 'Selected. Press Ctrl+C or ⌘C to copy'; }
+      else { statusEl.textContent = text; }
+    };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback(); } catch (e) { fallback(); }
+  }
+  $('copy-email').addEventListener('click', function () { copy($('email').textContent.trim(), $('email-status'), 'Copied', $('email')); });
+  $('copy-link').addEventListener('click', function () {
+    copy(SITE + (current === 'all' ? '' : '#' + current), $('link-status'), 'Link copied', null);
+  });
+
+  emptyFit();
+  fromHash();
+})();
+</script>
+
+</html>
