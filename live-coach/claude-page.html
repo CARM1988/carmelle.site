@@ -86,7 +86,8 @@ Executive-level client management; building cohesive leadership teams; mobilisin
 Designing governance models and metrics that improve operational visibility without reducing productivity.
 Economic-data platforms, investment management data and research workflows.
 AI-enabled software development tools and AI-native SDLC transformation.`;
-const PACE = { quiet: [3500, 25000], normal: [2500, 12000], chatty: [1800, 6000] };
+// [ms of quiet before asking, min ms between tips]
+const PACE = { quiet: [1500, 15000], normal: [700, 5000], chatty: [400, 2000] };
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
@@ -98,7 +99,7 @@ $("notes").value = store.get("lc_notes", "");
 $("pace").value = store.get("lc_pace", "normal");
 for (const id of ["profile", "notes", "pace"]) $(id).addEventListener("change", () => store.set("lc_" + id, $(id).value));
 
-let dict = null, sample = null, listening = false, busy = false;
+let dict = null, sample = null, listening = false, busy = false, queued = false, live = null;
 let lines = [], shown = [], timer = null, lastAt = 0, fresh = false;
 
 function status(t, live) { $("status").textContent = t; $("status").className = live ? "live" : ""; }
@@ -114,7 +115,7 @@ Promise.all([claude.use("dictation"), claude.use("sample")]).then(([d, s]) => {
     return;
   }
   dict.onPartial(({ text }) => { $("part").textContent = text; schedule(); });
-  dict.onFinal(({ text }) => { add(text); $("part").textContent = ""; schedule(); });
+  dict.onFinal(({ text }) => { add(text); $("part").textContent = ""; clearTimeout(timer); tip(false); });
   dict.onState(({ state, reason }) => {
     if (state === "listening") { listening = true; status("Listening", true); setBtn(); }
     else if (state === "idle") {
@@ -166,7 +167,8 @@ document.addEventListener("keydown", e => {
 });
 
 async function tip(force) {
-  if (busy || !sample) return;
+  if (!sample) return;
+  if (busy) { queued = true; return; }
   if (!force && (!fresh || Date.now() - lastAt < PACE[$("pace").value][1])) return;
   const t = recent();
   if (!t && !force) return;
@@ -193,8 +195,9 @@ Transcript (most recent at the end):
 ${t || "(nothing said yet — give one strong opening point or question for their field)"}
 """`;
   try {
-    const r = await sample(prompt, { modelTier: "quick", cache: false });
+    const r = await sample(prompt, { modelTier: "quick", cache: false, onText: ({ text }) => preview(text) });
     err("");
+    clearPreview();
     show(r.text || "");
   } catch (e) {
     const c = e && e.code;
@@ -202,10 +205,32 @@ ${t || "(nothing said yet — give one strong opening point or question for thei
     else if (c === "rate_limited") err("Too many tips too quickly; pausing for a moment.");
     else err("Couldn't get a tip: " + ((e && e.message) || c || "unknown error"));
   } finally {
+    clearPreview();
     busy = false; lastAt = Date.now();
+    if (queued) { queued = false; if (fresh) setTimeout(() => tip(false), PACE[$("pace").value][1]); }
     status(listening ? "Listening" : (dict ? "Idle" : "No microphone here"), listening);
   }
 }
+
+// Show the tip as it is being written, so it appears before the answer is complete.
+function preview(text) {
+  text = (text || "").trim();
+  if (!text || /^P(A(S(S)?)?)?$/i.test(text) || /^PASS\b/i.test(text) || text === "Thinking...") return;
+  if (!live) {
+    $("intro")?.remove();
+    live = document.createElement("div");
+    live.className = "tip";
+    $("tips").prepend(live);
+  }
+  const line = text.split("\n")[0];
+  const m = line.match(/^\**\s*(FACT|FRAME|ASK|WATCH)\s*\**\s*[:\-–]\s*(.*)$/i);
+  const kind = m ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() : "Tip";
+  live.className = "tip " + kind;
+  live.textContent = "";
+  const b = document.createElement("b"); b.textContent = kind;
+  live.append(b, document.createTextNode(m ? m[2] : line));
+}
+function clearPreview() { if (live) { live.remove(); live = null; } }
 
 function show(text) {
   text = text.trim();
