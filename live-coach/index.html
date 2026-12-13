@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Coach</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --line: #262b36; --text: #e8eaf0;
+    --muted: #8b93a7; --accent: #6ea8fe; --fact: #4cc38a; --frame: #6ea8fe;
+    --ask: #e5b84b; --watch: #ef6b6b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  #status { font-size: 13px; color: var(--muted); }
+  #status.live::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--watch); margin-right: 6px; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .spacer { flex: 1; }
+  button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #0b1020; border-color: var(--accent); font-weight: 600; }
+  button.stop { background: var(--watch); border-color: var(--watch); color: #fff; }
+  main { display: grid; grid-template-columns: 1fr 360px; height: calc(100vh - 57px); }
+  #tips { padding: 18px; overflow-y: auto; }
+  .tip { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; font-size: 21px; line-height: 1.35; transition: opacity .4s; }
+  .tip .label { display: block; font-size: 11px; letter-spacing: .08em; font-weight: 700; margin-bottom: 4px; }
+  .tip.FACT { border-left-color: var(--fact); } .tip.FACT .label { color: var(--fact); }
+  .tip.FRAME { border-left-color: var(--frame); } .tip.FRAME .label { color: var(--frame); }
+  .tip.ASK { border-left-color: var(--ask); } .tip.ASK .label { color: var(--ask); }
+  .tip.WATCH { border-left-color: var(--watch); } .tip.WATCH .label { color: var(--watch); }
+  .tip.old { opacity: .45; font-size: 16px; }
+  .empty { color: var(--muted); font-size: 15px; max-width: 560px; }
+  aside { border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 16px 6px; }
+  #transcript { flex: 1; overflow-y: auto; padding: 0 16px 16px; font-size: 13px; color: #c3c8d4; }
+  #transcript p { margin: 0 0 6px; }
+  #interim { color: var(--muted); font-style: italic; }
+  #err { color: var(--watch); font-size: 13px; padding: 0 16px 10px; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; width: min(720px, 94vw); padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h2 { margin-top: 0; font-size: 18px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  input, textarea, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: inherit; }
+  textarea { min-height: 130px; resize: vertical; }
+  .row { display: flex; gap: 12px; } .row > div { flex: 1; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 200px; } aside { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Live Coach</h1>
+  <span id="status">Idle</span>
+  <span class="spacer"></span>
+  <button id="hintNow" title="Ask for a tip right now (shortcut: H)">Tip now</button>
+  <button id="settingsBtn">Settings</button>
+  <button id="toggle" class="primary">Start listening</button>
+</header>
+
+<main>
+  <section id="tips">
+    <p class="empty" id="emptyMsg">Press <b>Start listening</b> and talk normally. Tips show up here when there's something worth adding. Press <b>H</b> or <b>Tip now</b> to ask for one straight away.</p>
+  </section>
+  <aside>
+    <h2>Transcript</h2>
+    <div id="transcript"><span id="interim"></span></div>
+    <div id="err"></div>
+  </aside>
+</main>
+
+<dialog id="settings">
+  <h2>Settings</h2>
+  <label for="apiKey">Claude API key</label>
+  <input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off">
+  <div class="hint">Get one at console.anthropic.com. It's saved only in this browser and sent only to Anthropic.</div>
+
+  <label for="profile">Your expertise (tips are tailored to this)</label>
+  <textarea id="profile"></textarea>
+
+  <label for="notes">Your own stories, numbers and examples (optional)</label>
+  <textarea id="notes" placeholder="e.g. Led a 400-person, 5-country data platform programme for a tier-1 bank; cut release cycle from 6 weeks to 5 days; rolled out an AI coding assistant to 900 engineers with a 30% cycle-time drop..."></textarea>
+  <div class="hint">The coach prefers these over generic facts, so tips sound like you.</div>
+
+  <div class="row">
+    <div>
+      <label for="lang">Speech language</label>
+      <select id="lang">
+        <option value="en-GB">English (UK)</option>
+        <option value="en-US">English (US)</option>
+        <option value="en-AU">English (Australia)</option>
+        <option value="en-IN">English (India)</option>
+      </select>
+    </div>
+    <div>
+      <label for="pace">How often to tip</label>
+      <select id="pace">
+        <option value="quiet">Quiet: only when clearly useful</option>
+        <option value="normal" selected>Normal</option>
+        <option value="chatty">Frequent</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="cancelSettings">Cancel</button>
+    <button id="saveSettings" class="primary">Save</button>
+  </div>
+</dialog>
+
+<script>
+const DEFAULT_PROFILE = `Leadership and delivery of complex engineering and data platform programmes; leading large multi-team, multi-location organisations.
+Large-scale financial services programmes involving data, enterprise platforms and analytics; operating model redesign and workforce upskilling while enabling AI.
+Deep technical understanding of modern software engineering, data architecture, secure delivery and quality assurance.
+Generative AI and agentic systems, including orchestration; deploying and scaling GenAI / agentic workflows in production.
+Executive-level client management; building cohesive leadership teams; mobilising tech talent at scale.
+Designing governance models and metrics that improve operational visibility without reducing productivity.
+Economic-data platforms, investment management data and research workflows.
+AI-enabled software development tools and AI-native SDLC transformation.`;
+
+const MODEL = "claude-opus-5-5";
+const PACE = {               // [ms of silence before tipping, min ms between tips]
+  quiet:  [3500, 25000],
+  normal: [2500, 12000],
+  chatty: [1800, 6000],
+};
+
+const $ = id => document.getElementById(id);
+const settings = {
+  apiKey: localStorage.getItem("lc_key") || "",
+  profile: localStorage.getItem("lc_profile") || DEFAULT_PROFILE,
+  notes: localStorage.getItem("lc_notes") || "",
+  lang: localStorage.getItem("lc_lang") || "en-GB",
+  pace: localStorage.getItem("lc_pace") || "normal",
+};
+
+let recognition = null, listening = false;
+let lines = [];             // final transcript lines
+let recentTips = [];        // to avoid repeats
+let silenceTimer = null, lastTipAt = 0, inFlight = false, newSpeechSinceTip = false;
+
+// ---------- Settings ----------
+function openSettings() {
+  $("apiKey").value = settings.apiKey;
+  $("profile").value = settings.profile;
+  $("notes").value = settings.notes;
+  $("lang").value = settings.lang;
+  $("pace").value = settings.pace;
+  $("settings").showModal();
+}
+$("settingsBtn").onclick = openSettings;
+$("cancelSettings").onclick = () => $("settings").close();
+$("saveSettings").onclick = () => {
+  settings.apiKey = $("apiKey").value.trim();
+  settings.profile = $("profile").value.trim() || DEFAULT_PROFILE;
+  settings.notes = $("notes").value.trim();
+  settings.lang = $("lang").value;
+  settings.pace = $("pace").value;
+  localStorage.setItem("lc_key", settings.apiKey);
+  localStorage.setItem("lc_profile", settings.profile);
+  localStorage.setItem("lc_notes", settings.notes);
+  localStorage.setItem("lc_lang", settings.lang);
+  localStorage.setItem("lc_pace", settings.pace);
+  $("settings").close();
+  if (listening) { stopListening(); startListening(); }
+};
+
+// ---------- Speech recognition ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function setStatus(text, live) {
+  $("status").textContent = text;
+  $("status").className = live ? "live" : "";
+}
+function showError(msg) { $("err").textContent = msg || ""; }
+
+function startListening() {
+  if (!SR) { showError("This browser has no speech recognition. Use Google Chrome or Microsoft Edge."); return; }
+  if (!settings.apiKey) { openSettings(); return; }
+  recognition = new SR();
+  recognition.lang = settings.lang;
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) addLine(r[0].transcript.trim());
+      else interim += r[0].transcript;
+    }
+    $("interim").textContent = interim;
+    scheduleTip();
+  };
+  recognition.onerror = e => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      showError("Microphone access was blocked. Allow the mic for this page and try again.");
+      stopListening();
+    } else if (e.error !== "no-speech" && e.error !== "aborted") {
+      showError("Speech error: " + e.error);
+    }
+  };
+  // Chrome stops recognition after a while; restart it while we're meant to be listening.
+  recognition.onend = () => { if (listening) { try { recognition.start(); } catch {} } };
+
+  recognition.start();
+  listening = true;
+  showError("");
+  setStatus("Listening", true);
+  $("toggle").textContent = "Stop";
+  $("toggle").className = "stop";
+}
+
+function stopListening() {
+  listening = false;
+  if (recognition) { recognition.onend = null; recognition.stop(); }
+  clearTimeout(silenceTimer);
+  setStatus("Idle", false);
+  $("toggle").textContent = "Start listening";
+  $("toggle").className = "primary";
+  $("interim").textContent = "";
+}
+
+$("toggle").onclick = () => listening ? stopListening() : startListening();
+
+function addLine(text) {
+  if (!text) return;
+  lines.push(text);
+  if (lines.length > 400) lines.shift();
+  newSpeechSinceTip = true;
+  const p = document.createElement("p");
+  p.textContent = text;
+  $("transcript").insertBefore(p, $("interim"));
+  $("transcript").scrollTop = $("transcript").scrollHeight;
+}
+
+// ---------- When to ask for a tip ----------
+function scheduleTip() {
+  clearTimeout(silenceTimer);
+  const [silence] = PACE[settings.pace];
+  silenceTimer = setTimeout(() => maybeTip(false), silence);
+}
+
+function maybeTip(force) {
+  if (inFlight) return;
+  if (!force) {
+    const [, gap] = PACE[settings.pace];
+    if (!newSpeechSinceTip || Date.now() - lastTipAt < gap) return;
+  }
+  const recent = recentTranscript();
+  if (!recent) return;
+  getTip(recent, force);
+}
+
+function recentTranscript() {
+  // Roughly the last 2-3 minutes of talk.
+  let out = "", i = lines.length - 1;
+  while (i >= 0 && out.length < 2500) { out = lines[i] + "\n" + out; i--; }
+  const interim = $("interim").textContent.trim();
+  return (out + (interim ? interim : "")).trim();
+}
+
+$("hintNow").onclick = () => maybeTip(true);
+document.addEventListener("keydown", e => {
+  if ((e.key === "h" || e.key === "H") && !$("settings").open && !e.metaKey && !e.ctrlKey) maybeTip(true);
+});
+
+// ---------- Claude ----------
+function systemPrompt() {
+  return `You are a discreet live coach whispering to a senior leader during a conversation (meeting, interview, client call or panel). You hear a rough speech-to-text transcript of everyone in the room; speakers are not labelled, so infer who is talking from context.
+
+The person you coach has this expertise:
+${settings.profile}
+${settings.notes ? `\nTheir own experience, stories and numbers (prefer these over generic facts, and never invent new personal claims for them):\n${settings.notes}\n` : ""}
+Your job: help them come across as a credible, senior subject-matter expert. Give at most 2 tips, each a single line of 20 words or fewer, glanceable in two seconds. Each line must start with one label:
+FACT: a concrete fact, framework, metric or industry reference they could drop in now
+FRAME: a sharper, more executive way to put the point being discussed
+ASK: an insightful question they could ask next
+WATCH: a risk, inaccuracy or trap in what was just said
+
+Rules:
+- Only tip on what was said in the last minute or so. Be specific to it; no generic advice ("be confident", "use examples").
+- Only state facts you are confident are accurate. Never make up statistics; if unsure, give a framework or question instead.
+- Don't repeat earlier tips.
+- If there is nothing genuinely useful to add, reply with exactly: PASS
+- Output only the tip lines (or PASS). No preamble.`;
+}
+
+async function getTip(transcript, force) {
+  inFlight = true;
+  newSpeechSinceTip = false;
+  setStatus(listening ? "Thinking…" : "Thinking…", listening);
+  const user = `Transcript so far (most recent at the end):
+"""
+${transcript}
+"""
+
+Tips already shown (don't repeat): ${recentTips.slice(-8).join(" | ") || "none"}
+${force ? "\nThey asked for a tip right now, so give your best one rather than PASS." : ""}`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": settings.apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "server-side-fallback-2026-07-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 2000,
+        output_config: { effort: "low" },
+        fallbacks: "default",
+        system: systemPrompt(),
+        messages: [{ role: "user", content: user }],
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      const msg = data?.error?.message || res.statusText;
+      showError(res.status === 401 ? "Your API key was rejected. Check it in Settings." : "Claude error: " + msg);
+      return;
+    }
+    showError("");
+    if (data.stop_reason === "refusal") return;
+    const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+    renderTips(text);
+  } catch (err) {
+    showError("Couldn't reach Claude: " + err.message);
+  } finally {
+    inFlight = false;
+    lastTipAt = Date.now();
+    setStatus(listening ? "Listening" : "Idle", listening);
+  }
+}
+
+function renderTips(text) {
+  if (!text || /^PASS\b/i.test(text)) return;
+  const tips = text.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 2);
+  if (!tips.length) return;
+  $("emptyMsg")?.remove();
+  const box = $("tips");
+  box.querySelectorAll(".tip:not(.old)").forEach(el => el.classList.add("old"));
+  tips.reverse().forEach(line => {
+    const m = line.match(/^\**\s*(FACT|FRAME|ASK|WATCH)\s*\**\s*[:\-–]\s*(.*)$/i);
+    const label = m ? m[1].toUpperCase() : "TIP";
+    const body = m ? m[2] : line;
+    recentTips.push(body);
+    const div = document.createElement("div");
+    div.className = "tip " + label;
+    const l = document.createElement("span");
+    l.className = "label"; l.textContent = label;
+    div.append(l, document.createTextNode(body));
+    box.prepend(div);
+  });
+  // Keep the screen tidy.
+  box.querySelectorAll(".tip").forEach((el, i) => { if (i > 12) el.remove(); });
+}
+
+if (!settings.apiKey) openSettings();
+</script>
+</body>
+</html>
