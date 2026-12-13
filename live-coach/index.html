@@ -179,12 +179,8 @@ function showError(msg) { $("err").textContent = msg || ""; $("err").className =
 
 async function startListening() {
   showError("");
-  if (location.protocol !== "file:" && location.protocol !== "https:" && location.hostname !== "localhost") {
-    showError("This page needs to be opened as a downloaded file in Chrome or Edge, not previewed on a website.");
-    return;
-  }
   if (!SR) {
-    showError("This browser can't do speech recognition. Open the file in Google Chrome or Microsoft Edge on a computer (not Safari or Firefox).");
+    showError("This browser can't do speech recognition (page opened as " + location.protocol + "). Open the downloaded file in Google Chrome or Microsoft Edge on a computer.");
     return;
   }
   if (!settings.apiKey) { showError("Add your Claude API key in Settings first."); openSettings(); return; }
