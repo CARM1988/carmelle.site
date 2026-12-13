@@ -22,7 +22,7 @@
   button:hover { border-color: var(--accent); }
   button.primary { background: var(--accent); color: #0b1020; border-color: var(--accent); font-weight: 600; }
   button.stop { background: var(--watch); border-color: var(--watch); color: #fff; }
-  main { display: grid; grid-template-columns: 1fr 360px; height: calc(100vh - 57px); }
+  main { display: grid; grid-template-columns: 1fr 360px; height: calc(100vh - 57px); min-height: 0; }
   #tips { padding: 18px; overflow-y: auto; }
   .tip { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; font-size: 21px; line-height: 1.35; transition: opacity .4s; }
   .tip .label { display: block; font-size: 11px; letter-spacing: .08em; font-weight: 700; margin-bottom: 4px; }
@@ -37,7 +37,8 @@
   #transcript { flex: 1; overflow-y: auto; padding: 0 16px 16px; font-size: 13px; color: #c3c8d4; }
   #transcript p { margin: 0 0 6px; }
   #interim { color: var(--muted); font-style: italic; }
-  #err { color: var(--watch); font-size: 13px; padding: 0 16px 10px; }
+  #err { display: none; background: #3a1518; color: #ffb4b4; border-bottom: 1px solid var(--watch); padding: 10px 18px; font-size: 15px; }
+  #err.show { display: block; }
   dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; width: min(720px, 94vw); padding: 20px; }
   dialog::backdrop { background: rgba(0,0,0,.6); }
   dialog h2 { margin-top: 0; font-size: 18px; }
@@ -60,6 +61,7 @@
   <button id="toggle" class="primary">Start listening</button>
 </header>
 
+<div id="err"></div>
 <main>
   <section id="tips">
     <p class="empty" id="emptyMsg">Press <b>Start listening</b> and talk normally. Tips show up here when there's something worth adding. Press <b>H</b> or <b>Tip now</b> to ask for one straight away.</p>
@@ -67,7 +69,6 @@
   <aside>
     <h2>Transcript</h2>
     <div id="transcript"><span id="interim"></span></div>
-    <div id="err"></div>
   </aside>
 </main>
 
@@ -174,16 +175,43 @@ function setStatus(text, live) {
   $("status").textContent = text;
   $("status").className = live ? "live" : "";
 }
-function showError(msg) { $("err").textContent = msg || ""; }
+function showError(msg) { $("err").textContent = msg || ""; $("err").className = msg ? "show" : ""; }
 
-function startListening() {
-  if (!SR) { showError("This browser has no speech recognition. Use Google Chrome or Microsoft Edge."); return; }
-  if (!settings.apiKey) { openSettings(); return; }
+async function startListening() {
+  showError("");
+  if (location.protocol !== "file:" && location.protocol !== "https:" && location.hostname !== "localhost") {
+    showError("This page needs to be opened as a downloaded file in Chrome or Edge, not previewed on a website.");
+    return;
+  }
+  if (!SR) {
+    showError("This browser can't do speech recognition. Open the file in Google Chrome or Microsoft Edge on a computer (not Safari or Firefox).");
+    return;
+  }
+  if (!settings.apiKey) { showError("Add your Claude API key in Settings first."); openSettings(); return; }
+
+  setStatus("Asking for microphone…", false);
+  // Ask for the mic first: this shows Chrome's permission prompt and gives a clear error if it's blocked.
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop());
+  } catch (err) {
+    setStatus("Idle", false);
+    if (err.name === "NotAllowedError") {
+      showError("Microphone is blocked. Click the icon at the left of the address bar, set Microphone to Allow, then reload the page.");
+    } else if (err.name === "NotFoundError") {
+      showError("No microphone found. Plug one in or check your sound settings, then try again.");
+    } else {
+      showError("Couldn't open the microphone: " + err.name + " " + err.message);
+    }
+    return;
+  }
+
   recognition = new SR();
   recognition.lang = settings.lang;
   recognition.continuous = true;
   recognition.interimResults = true;
 
+  recognition.onstart = () => setStatus("Listening", true);
   recognition.onresult = e => {
     let interim = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -196,7 +224,13 @@ function startListening() {
   };
   recognition.onerror = e => {
     if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-      showError("Microphone access was blocked. Allow the mic for this page and try again.");
+      showError("Chrome blocked speech recognition for this page. Make sure Microphone is set to Allow (icon at the left of the address bar), reload, and try again.");
+      stopListening();
+    } else if (e.error === "network") {
+      showError("Speech recognition needs an internet connection (Chrome sends audio to Google to turn it into text). Check your connection.");
+      stopListening();
+    } else if (e.error === "audio-capture") {
+      showError("No microphone found. Plug one in or check your sound settings.");
       stopListening();
     } else if (e.error !== "no-speech" && e.error !== "aborted") {
       showError("Speech error: " + e.error);
@@ -205,10 +239,15 @@ function startListening() {
   // Chrome stops recognition after a while; restart it while we're meant to be listening.
   recognition.onend = () => { if (listening) { try { recognition.start(); } catch {} } };
 
-  recognition.start();
+  try {
+    recognition.start();
+  } catch (err) {
+    setStatus("Idle", false);
+    showError("Couldn't start listening: " + err.message);
+    return;
+  }
   listening = true;
-  showError("");
-  setStatus("Listening", true);
+  setStatus("Starting…", false);
   $("toggle").textContent = "Stop";
   $("toggle").className = "stop";
 }
@@ -224,6 +263,7 @@ function stopListening() {
 }
 
 $("toggle").onclick = () => listening ? stopListening() : startListening();
+window.addEventListener("error", e => showError("Something went wrong: " + e.message));
 
 function addLine(text) {
   if (!text) return;
