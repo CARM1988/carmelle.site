@@ -87,7 +87,9 @@ Designing governance models and metrics that improve operational visibility with
 Economic-data platforms, investment management data and research workflows.
 AI-enabled software development tools and AI-native SDLC transformation.`;
 // [ms of quiet before asking, min ms between tips]
-const PACE = { quiet: [1500, 15000], normal: [700, 5000], chatty: [400, 2000] };
+const PACE = { quiet: [1200, 12000], normal: [500, 3000], chatty: [300, 1500] };
+// Ask while someone is still talking once this many new words have been said.
+const WORDS = { quiet: 25, normal: 12, chatty: 8 };
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
@@ -100,7 +102,8 @@ $("pace").value = store.get("lc_pace", "normal");
 for (const id of ["profile", "notes", "pace"]) $(id).addEventListener("change", () => store.set("lc_" + id, $(id).value));
 
 let dict = null, sample = null, listening = false, busy = false, queued = false, live = null;
-let lines = [], shown = [], timer = null, lastAt = 0, fresh = false;
+let lines = [], shown = [], timer = null, lastAt = 0, fresh = false, wordsAtAsk = 0;
+const words = () => (lines.join(" ") + " " + $("part").textContent).split(/\s+/).filter(Boolean).length;
 
 function status(t, live) { $("status").textContent = t; $("status").className = live ? "live" : ""; }
 function err(m) { $("err").textContent = m || ""; $("err").className = m ? "show" : ""; }
@@ -114,7 +117,12 @@ Promise.all([claude.use("dictation"), claude.use("sample")]).then(([d, s]) => {
     $("now").disabled = false;
     return;
   }
-  dict.onPartial(({ text }) => { $("part").textContent = text; schedule(); });
+  dict.onPartial(({ text }) => {
+    $("part").textContent = text; fresh = true;
+    // Don't wait for a pause: once enough new words are in, ask straight away.
+    if (words() - wordsAtAsk >= WORDS[$("pace").value]) { clearTimeout(timer); tip(false); }
+    else schedule();
+  });
   dict.onFinal(({ text }) => { add(text); $("part").textContent = ""; clearTimeout(timer); tip(false); });
   dict.onState(({ state, reason }) => {
     if (state === "listening") { listening = true; status("Listening", true); setBtn(); }
@@ -157,7 +165,7 @@ function schedule() {
 
 function recent() {
   let out = "", i = lines.length - 1;
-  while (i >= 0 && out.length < 2500) { out = lines[i] + "\n" + out; i--; }
+  while (i >= 0 && out.length < 1200) { out = lines[i] + "\n" + out; i--; }
   return (out + $("part").textContent).trim();
 }
 
@@ -172,7 +180,7 @@ async function tip(force) {
   if (!force && (!fresh || Date.now() - lastAt < PACE[$("pace").value][1])) return;
   const t = recent();
   if (!t && !force) return;
-  busy = true; fresh = false;
+  busy = true; fresh = false; wordsAtAsk = words();
   status("Thinking…", listening);
   const notes = $("notes").value.trim();
   const prompt = `You are a discreet live coach whispering to a senior leader during a conversation (meeting, client call or panel). Below is a rough speech-to-text transcript of everyone in the room; speakers are not labelled, so infer who is talking from context.
@@ -180,13 +188,13 @@ async function tip(force) {
 Their expertise:
 ${$("profile").value.trim() || PROFILE}
 ${notes ? `\nTheir own experience, stories and numbers (prefer these over generic facts; never invent personal claims):\n${notes}\n` : ""}
-Help them come across as a credible, senior subject-matter expert. Give at most 2 tips, each one line of 20 words or fewer, readable at a glance. Start each line with one label:
+Help them come across as a credible, senior subject-matter expert. Give ONE tip: a single line of 15 words or fewer, readable at a glance. Start it with one label:
 FACT: a concrete fact, framework, metric or industry reference they could mention now
 FRAME: a sharper, more executive way to put the point being discussed
 ASK: an insightful question they could ask next
 WATCH: a risk, inaccuracy or trap in what was just said
 
-Rules: tip only on the last minute or so of talk, specific to it, no generic advice. Only state facts you are confident are accurate; never make up statistics. Don't repeat earlier tips. ${force ? "They asked for a tip now, so give your best one." : "If nothing is genuinely useful, reply with exactly PASS."} Output only the tip lines or PASS.
+Rules: tip only on the last minute or so of talk, specific to it, no generic advice. Only state facts you are confident are accurate; never make up statistics. Don't repeat earlier tips. ${force ? "They asked for a tip now, so give your best one." : "If nothing is genuinely useful, reply with exactly PASS."} Output only the tip line or PASS. Answer immediately; speed matters more than polish.
 
 Earlier tips: ${shown.slice(-8).join(" | ") || "none"}
 
