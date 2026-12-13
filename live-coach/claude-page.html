@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live coach</title>
+<meta name="claude:search" content="A live conversation coach that listens through the microphone, shows a running transcript and displays short tips while you talk. Tips are labelled Fact, Frame, Ask or Watch and appear as large cards. Similar to a meeting copilot or teleprompter of talking points.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--panel:light-dark(#ffffff,#0c2f3d);--ink:light-dark(#06222e,#e6f4f9);--muted:light-dark(#4b6874,#8fb3c1);--line:light-dark(#b9dbe6,#17495c);--hot:#ff2e7e;--fact:light-dark(#0f7a4f,#4cd39a);--frame:light-dark(#1d52c9,#7fb0ff);--ask:light-dark(#9a6400,#f0c25a);--watch:light-dark(#c4124f,#ff6f9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+h1{font:600 26px/1.05 "Space Grotesk",system-ui,sans-serif;margin:0}
+#status{font-size:14px;color:var(--muted)}
+#status.live::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--hot);margin-right:6px;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){#status.live::before{animation:none}}
+.sp{flex:1}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 16px Inter,system-ui,sans-serif;cursor:pointer}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#go{background:var(--hot);border-color:var(--hot);color:#fff}
+#go.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#err{display:none;background:var(--hot);color:#fff;padding:12px 16px;font-weight:600}
+#err.show{display:block}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:calc(100vh - 74px)}
+#tips{padding:16px;display:flex;flex-direction:column;gap:12px}
+.tip{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--frame);border-radius:12px;padding:14px 16px;font-size:22px;line-height:1.3}
+.tip b{display:block;font-size:13px;margin-bottom:4px;color:var(--frame)}
+.tip.Fact{border-left-color:var(--fact)}.tip.Fact b{color:var(--fact)}
+.tip.Ask{border-left-color:var(--ask)}.tip.Ask b{color:var(--ask)}
+.tip.Watch{border-left-color:var(--watch)}.tip.Watch b{color:var(--watch)}
+.tip.old{opacity:.5;font-size:17px}
+#intro{color:var(--muted);max-width:560px;font-size:17px}
+aside{border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:8px}
+aside h2{font-size:13px;color:var(--muted);margin:0;font-weight:600}
+#tx{font-size:14px;max-height:60vh;overflow-y:auto}
+#tx p{margin:0 0 6px}#part{color:var(--muted);font-style:italic}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+textarea,select{width:100%;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+textarea{min-height:120px;resize:vertical}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}#tx{max-height:30vh}.tip{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Live coach</h1>
+  <span id="status">Getting ready…</span>
+  <span class="sp"></span>
+  <button id="now" type="button">Tip now</button>
+  <button id="go" type="button" disabled>Start listening</button>
+</header>
+<div id="err" role="alert"></div>
+<main>
+  <section id="tips" aria-live="polite">
+    <p id="intro">Press <b>Start listening</b> and talk normally. Short tips appear here when there's something worth adding. Press <b>Tip now</b> (or H on a keyboard) for one straight away.</p>
+  </section>
+  <aside>
+    <h2>Transcript</h2>
+    <div id="tx"><span id="part"></span></div>
+    <details>
+      <summary>Your expertise and examples</summary>
+      <label for="profile">What you're expert in</label>
+      <textarea id="profile"></textarea>
+      <label for="notes">Your own stories and numbers (tips use these first)</label>
+      <textarea id="notes" placeholder="e.g. Led a 400-person, 5-country data platform programme for a tier-1 bank; cut release cycle from 6 weeks to 5 days"></textarea>
+      <label for="pace">How often to tip</label>
+      <select id="pace">
+        <option value="quiet">Quiet: only when clearly useful</option>
+        <option value="normal">Normal</option>
+        <option value="chatty">Frequent</option>
+      </select>
+    </details>
+  </aside>
+</main>
+<script>
+{
+const PROFILE = `Leadership and delivery of complex engineering and data platform programmes; leading large multi-team, multi-location organisations.
+Large-scale financial services programmes involving data, enterprise platforms and analytics; operating model redesign and workforce upskilling while enabling AI.
+Deep technical understanding of modern software engineering, data architecture, secure delivery and quality assurance.
+Generative AI and agentic systems, including orchestration; deploying and scaling GenAI / agentic workflows in production.
+Executive-level client management; building cohesive leadership teams; mobilising tech talent at scale.
+Designing governance models and metrics that improve operational visibility without reducing productivity.
+Economic-data platforms, investment management data and research workflows.
+AI-enabled software development tools and AI-native SDLC transformation.`;
+const PACE = { quiet: [3500, 25000], normal: [2500, 12000], chatty: [1800, 6000] };
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+};
+
+$("profile").value = store.get("lc_profile", PROFILE);
+$("notes").value = store.get("lc_notes", "");
+$("pace").value = store.get("lc_pace", "normal");
+for (const id of ["profile", "notes", "pace"]) $(id).addEventListener("change", () => store.set("lc_" + id, $(id).value));
+
+let dict = null, sample = null, listening = false, busy = false;
+let lines = [], shown = [], timer = null, lastAt = 0, fresh = false;
+
+function status(t, live) { $("status").textContent = t; $("status").className = live ? "live" : ""; }
+function err(m) { $("err").textContent = m || ""; $("err").className = m ? "show" : ""; }
+
+Promise.all([claude.use("dictation"), claude.use("sample")]).then(([d, s]) => {
+  dict = d; sample = s;
+  if (!sample) { status("Unavailable", false); err("Claude isn't available on this page right now. Try opening it again from claude.ai."); return; }
+  if (!dict) {
+    status("No microphone here", false);
+    err("The microphone isn't available in this app or browser. Open this page in Google Chrome on a laptop or an Android phone. On an iPhone the mic may not work yet. You can still press Tip now after pasting notes.");
+    $("now").disabled = false;
+    return;
+  }
+  dict.onPartial(({ text }) => { $("part").textContent = text; schedule(); });
+  dict.onFinal(({ text }) => { add(text); $("part").textContent = ""; schedule(); });
+  dict.onState(({ state, reason }) => {
+    if (state === "listening") { listening = true; status("Listening", true); setBtn(); }
+    else if (state === "idle") {
+      listening = false; status("Idle", false); setBtn();
+      if (reason === "hidden") err("Listening stopped because the page was hidden. Keep it on screen, then press Start listening again.");
+    }
+  });
+  $("go").disabled = false;
+  status("Ready", false);
+});
+
+function setBtn() { $("go").textContent = listening ? "Stop" : "Start listening"; $("go").className = listening ? "on" : ""; }
+
+$("go").addEventListener("click", () => {
+  if (!dict) return;
+  err("");
+  if (listening) { dict.stop().catch(() => {}); return; }
+  dict.start().catch(e => {
+    const c = e && e.code;
+    if (c === "not_granted") err("Microphone permission was declined, so the coach can't listen. Allow the microphone for Claude in your phone or browser settings, then reload.");
+    else if (c === "dismissed") err("The microphone request was closed. Press Start listening to try again.");
+    else err("Couldn't start listening: " + ((e && e.message) || c || "unknown error"));
+  });
+});
+
+function add(t) {
+  t = (t || "").trim(); if (!t) return;
+  lines.push(t); if (lines.length > 400) lines.shift();
+  fresh = true;
+  const p = document.createElement("p"); p.textContent = t;
+  $("tx").insertBefore(p, $("part"));
+  $("tx").scrollTop = $("tx").scrollHeight;
+}
+
+function schedule() {
+  clearTimeout(timer);
+  timer = setTimeout(() => tip(false), PACE[$("pace").value][0]);
+}
+
+function recent() {
+  let out = "", i = lines.length - 1;
+  while (i >= 0 && out.length < 2500) { out = lines[i] + "\n" + out; i--; }
+  return (out + $("part").textContent).trim();
+}
+
+$("now").addEventListener("click", () => tip(true));
+document.addEventListener("keydown", e => {
+  if ((e.key === "h" || e.key === "H") && !/TEXTAREA|SELECT|INPUT/.test(document.activeElement.tagName)) tip(true);
+});
+
+async function tip(force) {
+  if (busy || !sample) return;
+  if (!force && (!fresh || Date.now() - lastAt < PACE[$("pace").value][1])) return;
+  const t = recent();
+  if (!t && !force) return;
+  busy = true; fresh = false;
+  status("Thinking…", listening);
+  const notes = $("notes").value.trim();
+  const prompt = `You are a discreet live coach whispering to a senior leader during a conversation (meeting, client call or panel). Below is a rough speech-to-text transcript of everyone in the room; speakers are not labelled, so infer who is talking from context.
+
+Their expertise:
+${$("profile").value.trim() || PROFILE}
+${notes ? `\nTheir own experience, stories and numbers (prefer these over generic facts; never invent personal claims):\n${notes}\n` : ""}
+Help them come across as a credible, senior subject-matter expert. Give at most 2 tips, each one line of 20 words or fewer, readable at a glance. Start each line with one label:
+FACT: a concrete fact, framework, metric or industry reference they could mention now
+FRAME: a sharper, more executive way to put the point being discussed
+ASK: an insightful question they could ask next
+WATCH: a risk, inaccuracy or trap in what was just said
+
+Rules: tip only on the last minute or so of talk, specific to it, no generic advice. Only state facts you are confident are accurate; never make up statistics. Don't repeat earlier tips. ${force ? "They asked for a tip now, so give your best one." : "If nothing is genuinely useful, reply with exactly PASS."} Output only the tip lines or PASS.
+
+Earlier tips: ${shown.slice(-8).join(" | ") || "none"}
+
+Transcript (most recent at the end):
+"""
+${t || "(nothing said yet — give one strong opening point or question for their field)"}
+"""`;
+  try {
+    const r = await sample(prompt, { modelTier: "quick", cache: false });
+    err("");
+    show(r.text || "");
+  } catch (e) {
+    const c = e && e.code;
+    if (c === "not_granted") err("Claude access for this page was declined, so it can't give tips. Reload and allow it to use Claude.");
+    else if (c === "rate_limited") err("Too many tips too quickly; pausing for a moment.");
+    else err("Couldn't get a tip: " + ((e && e.message) || c || "unknown error"));
+  } finally {
+    busy = false; lastAt = Date.now();
+    status(listening ? "Listening" : (dict ? "Idle" : "No microphone here"), listening);
+  }
+}
+
+function show(text) {
+  text = text.trim();
+  if (!text || /^PASS\b/i.test(text)) return;
+  const tips = text.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 2);
+  if (!tips.length) return;
+  $("intro")?.remove();
+  const box = $("tips");
+  box.querySelectorAll(".tip:not(.old)").forEach(el => el.classList.add("old"));
+  tips.reverse().forEach(line => {
+    const m = line.match(/^\**\s*(FACT|FRAME|ASK|WATCH)\s*\**\s*[:\-–]\s*(.*)$/i);
+    const kind = m ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() : "Tip";
+    const body = m ? m[2] : line;
+    shown.push(body);
+    const div = document.createElement("div");
+    div.className = "tip " + kind;
+    const b = document.createElement("b"); b.textContent = kind;
+    div.append(b, document.createTextNode(body));
+    box.prepend(div);
+  });
+  box.querySelectorAll(".tip").forEach((el, i) => { if (i > 12) el.remove(); });
+}
+}
+</script>
+</body>
+</html>
