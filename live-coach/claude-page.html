@@ -125,9 +125,9 @@ Promise.all([claude.use("dictation"), claude.use("sample")]).then(([d, s]) => {
   });
   dict.onFinal(({ text }) => { add(text); $("part").textContent = ""; clearTimeout(timer); tip(false); });
   dict.onState(({ state, reason }) => {
-    if (state === "listening") { listening = true; status("Listening", true); setBtn(); }
+    if (state === "listening") { listening = true; status("Listening", true); setBtn(); keepAwake(true); }
     else if (state === "idle") {
-      listening = false; status("Idle", false); setBtn();
+      listening = false; status("Idle", false); setBtn(); keepAwake(false);
       if (reason === "hidden") err("Listening stopped because the page was hidden. Keep it on screen, then press Start listening again.");
     }
   });
@@ -135,12 +135,35 @@ Promise.all([claude.use("dictation"), claude.use("sample")]).then(([d, s]) => {
   status("Ready", false);
 });
 
+// Keep the screen on while listening, so the phone doesn't sleep and stop the mic.
+let wake = null, wakeWarned = false;
+async function keepAwake(on) {
+  try {
+    if (on && !wake && navigator.wakeLock) {
+      wake = await navigator.wakeLock.request("screen");
+      wake.addEventListener("release", () => { wake = null; });
+    } else if (!on && wake) { await wake.release(); wake = null; }
+  } catch {
+    if (on && !wakeWarned) {
+      wakeWarned = true;
+      err("This browser won't let the page keep your screen on. Set your phone's screen timeout (Auto-lock) to 10 minutes or Never while you use the coach.");
+    }
+  }
+  if (on && !navigator.wakeLock && !wakeWarned) {
+    wakeWarned = true;
+    err("This browser won't let the page keep your screen on. Set your phone's screen timeout (Auto-lock) to 10 minutes or Never while you use the coach.");
+  }
+}
+// Android releases the lock when you switch away; take it again on return.
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && listening) keepAwake(true); });
+
 function setBtn() { $("go").textContent = listening ? "Stop" : "Start listening"; $("go").className = listening ? "on" : ""; }
 
 $("go").addEventListener("click", () => {
   if (!dict) return;
   err("");
   if (listening) { dict.stop().catch(() => {}); return; }
+  keepAwake(true); // ask now, while we still have the tap
   dict.start().catch(e => {
     const c = e && e.code;
     if (c === "not_granted") err("Microphone permission was declined, so the coach can't listen. Allow the microphone for Claude in your phone or browser settings, then reload.");
